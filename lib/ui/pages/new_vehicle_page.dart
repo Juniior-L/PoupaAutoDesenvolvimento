@@ -13,27 +13,19 @@ class NewVehiclePage extends StatefulWidget {
 }
 
 class _NewVehiclePageState extends State<NewVehiclePage> {
+  final brandController = TextEditingController();
   final modelController = TextEditingController();
-  final plateController = TextEditingController();
   final yearController = TextEditingController();
-
-  String? selectedFuelType;
-
-  final List<String> fuelTypes = const [
-    "Diesel",
-    "Diesel-S10",
-    "Etanol",
-    "Podium",
-    "Gasolina",
-    "Aditivada",
-    "Querosene",
-  ];
+  final plateController = TextEditingController();
+  final fipeValueController = TextEditingController();
 
   @override
   void dispose() {
+    brandController.dispose();
     modelController.dispose();
-    plateController.dispose();
     yearController.dispose();
+    plateController.dispose();
+    fipeValueController.dispose();
     super.dispose();
   }
 
@@ -69,10 +61,25 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
 
             // INPUTS
             _modernInput(
+              label: 'Brand',
+              controller: brandController,
+              theme: theme,
+              icon: Icons.branding_watermark_rounded,
+            ),
+
+            _modernInput(
               label: t.model,
               controller: modelController,
               theme: theme,
               icon: Icons.directions_car_rounded,
+            ),
+
+            _modernInput(
+              label: t.year,
+              controller: yearController,
+              theme: theme,
+              icon: Icons.calendar_month_rounded,
+              keyboardType: TextInputType.number,
             ),
 
             _modernInput(
@@ -84,14 +91,12 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
             ),
 
             _modernInput(
-              label: t.year,
-              controller: yearController,
+              label: 'FIPE Value',
+              controller: fipeValueController,
               theme: theme,
-              icon: Icons.calendar_month_rounded,
+              icon: Icons.attach_money_rounded,
               keyboardType: TextInputType.number,
             ),
-
-            _fuelDropdown(theme),
 
             const SizedBox(height: 40),
 
@@ -102,7 +107,7 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
                 icon: const Icon(Icons.check_circle_outline),
                 label: Text(t.save),
                 onPressed: () async {
-                  if (selectedFuelType == null ||
+                  if (brandController.text.trim().isEmpty ||
                       modelController.text.trim().isEmpty ||
                       plateController.text.trim().isEmpty ||
                       yearController.text.trim().isEmpty) {
@@ -116,10 +121,11 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
                   }
 
                   await vehicleVM.save(
+                    brandController.text.trim(),
                     modelController.text.trim(),
+                    int.tryParse(yearController.text.trim()) ?? 0,
                     plateController.text.trim(),
-                    yearController.text.trim(),
-                    selectedFuelType!,
+                    double.tryParse(fipeValueController.text.trim()) ?? 0.0,
                   );
 
                   if (!mounted) return;
@@ -170,31 +176,6 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  // DROPDOWN FIELD
-
-  Widget _fuelDropdown(ThemeData theme) {
-    final t = AppLocalizations.of(context)!;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: _glassContainer(
-        theme,
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            value: selectedFuelType,
-            isExpanded: true,
-            icon: const Icon(Icons.keyboard_arrow_down_rounded),
-            hint: Text(t.fuelType, style: theme.textTheme.bodyMedium),
-            items: fuelTypes
-                .map((fuel) => DropdownMenuItem(value: fuel, child: Text(fuel)))
-                .toList(),
-            onChanged: (value) => setState(() => selectedFuelType = value),
-          ),
         ),
       ),
     );

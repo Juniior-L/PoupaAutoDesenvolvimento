@@ -4,6 +4,7 @@ import 'package:atividade_prova/viewmodels/refuel_viewmodel.dart';
 import 'package:atividade_prova/viewmodels/vehicle_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class RefuelListPage extends StatelessWidget {
@@ -134,7 +135,10 @@ class RefuelListPage extends StatelessWidget {
                           "R\$ ${refuel.value.toStringAsFixed(2)}",
                           style: theme.textTheme.titleLarge,
                         ),
-                        Text(refuel.date, style: theme.textTheme.bodyMedium),
+                        Text(
+                          DateFormat('dd/MM/yyyy').format(refuel.date),
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       ],
                     ),
                   ],
@@ -191,25 +195,15 @@ class RefuelListPage extends StatelessWidget {
             const SizedBox(height: 14),
 
             // INFOS
-            _buildInfoRow(context, t.gasStation, refuel.gasStation),
             _buildInfoRow(context, t.liters, refuel.liters.toStringAsFixed(2)),
-            _buildInfoRow(context, t.odometer, '${refuel.kilometers} km'),
+            _buildInfoRow(context, t.odometer, '${refuel.kilometers.toStringAsFixed(0)} km'),
+            _buildInfoRow(context, 'Km/L', refuel.kmPerLiter.toStringAsFixed(2)),
+            _buildInfoRow(context, 'Cost/Km', 'R\$ ${refuel.costPerKm.toStringAsFixed(2)}'),
             _buildInfoRow(
               context,
               t.vehicle,
               v == null ? t.vehicleRemoved : '${v.model} • ${v.plate}',
             ),
-
-            if (refuel.note.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              _buildInfoRow(
-                context,
-                t.notes,
-                refuel.note,
-                highlight: true,
-                icon: Icons.sticky_note_2_outlined,
-              ),
-            ],
           ],
         ),
       ),

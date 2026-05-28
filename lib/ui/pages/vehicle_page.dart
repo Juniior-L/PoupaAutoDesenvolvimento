@@ -209,7 +209,7 @@ class VehicleListPage extends StatelessWidget {
               const SizedBox(height: 14),
 
               // INFOS
-              _buildInfoRow(context, t.fuelType, vehicle.fueltype),
+              _buildInfoRow(context, 'Brand', vehicle.brand),
               const SizedBox(height: 4),
               _buildInfoRow(
                 context,

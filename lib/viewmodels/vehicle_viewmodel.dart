@@ -18,7 +18,6 @@ class VehicleViewmodel extends ChangeNotifier {
 
   Widget? get isLoading => null;
 
-  // Aqui seleciona os veiculos por id pra mandar pro carrossel hihihiha
   void nextVehicle() {
     if (list.isEmpty) return;
     selectedIndex = (selectedIndex + 1) % list.length;
@@ -44,7 +43,6 @@ class VehicleViewmodel extends ChangeNotifier {
     return null;
   }
 
-  // Aqui o trampo dos inferno q eu tive pra fazer o login n travar qnd da logout
   void startListening() {
     if (isListening) return;
     _subscription = _dao.getVehicleStream().listen((data) {
@@ -76,26 +74,40 @@ class VehicleViewmodel extends ChangeNotifier {
   }
 
   Future<void> save(
+    String brand,
     String model,
+    int year,
     String plate,
-    String year,
-    String fueltype,
+    double fipeValue,
   ) async {
     await _dao.save(
-      Vehicle(model: model, plate: plate, year: year, fueltype: fueltype),
+      Vehicle(
+        brand: brand,
+        model: model,
+        year: year,
+        plate: plate,
+        fipeValue: fipeValue,
+      ),
     );
   }
 
   Future<void> edit(
     String id,
+    String brand,
     String model,
+    int year,
     String plate,
-    String year,
-    String fueltype,
+    double fipeValue,
   ) async {
     await _dao.edit(
       id,
-      Vehicle(model: model, plate: plate, year: year, fueltype: fueltype),
+      Vehicle(
+        brand: brand,
+        model: model,
+        year: year,
+        plate: plate,
+        fipeValue: fipeValue,
+      ),
     );
   }
 

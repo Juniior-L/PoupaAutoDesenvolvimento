@@ -41,8 +41,7 @@ class RefuelViewmodel extends ChangeNotifier {
     final items = getByVehicle(vehicleId);
     return items.map((r) {
       return {
-        "station": r.gasStation,
-        "date": r.date,
+        "date": r.date.toIso8601String(),
         "value": "R\$ ${r.value.toStringAsFixed(2)}",
       };
     }).toList();
@@ -102,22 +101,24 @@ class RefuelViewmodel extends ChangeNotifier {
 
   Future<void> save(
     String vehicleId,
-    double kilometers,
-    String gasStation,
+    DateTime date,
     double value,
     double liters,
-    String date,
-    String note,
+    double kilometers,
+    double kmPerLiter,
+    double costPerKm,
+    int rating,
   ) async {
     await _dao.save(
       Refuel(
         vehicleId: vehicleId,
-        kilometers: kilometers,
-        gasStation: gasStation,
+        date: date,
         value: value,
         liters: liters,
-        date: date,
-        note: note,
+        kilometers: kilometers,
+        kmPerLiter: kmPerLiter,
+        costPerKm: costPerKm,
+        rating: rating,
       ),
     );
   }
@@ -125,23 +126,25 @@ class RefuelViewmodel extends ChangeNotifier {
   Future<void> edit(
     String id,
     String vehicleId,
-    double kilometers,
-    String gasStation,
+    DateTime date,
     double value,
     double liters,
-    String date,
-    String note,
+    double kilometers,
+    double kmPerLiter,
+    double costPerKm,
+    int rating,
   ) async {
     await _dao.edit(
       id,
       Refuel(
         vehicleId: vehicleId,
-        kilometers: kilometers,
-        gasStation: gasStation,
+        date: date,
         value: value,
         liters: liters,
-        date: date,
-        note: note,
+        kilometers: kilometers,
+        kmPerLiter: kmPerLiter,
+        costPerKm: costPerKm,
+        rating: rating,
       ),
     );
   }

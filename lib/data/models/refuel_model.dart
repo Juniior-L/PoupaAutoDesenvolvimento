@@ -3,33 +3,36 @@ import 'package:atividade_prova/utils/parse_utils.dart';
 class Refuel {
   String? id;
   final String? vehicleId;
-  double kilometers;
-  String gasStation;
+  DateTime date;
   double value;
   double liters;
-  String date;
-  String note;
+  double kilometers;
+  double kmPerLiter;
+  double costPerKm;
+  int rating;
 
   Refuel({
     this.id,
     required this.vehicleId,
-    required this.kilometers,
-    required this.gasStation,
+    required this.date,
     required this.value,
     required this.liters,
-    required this.date,
-    required this.note,
+    required this.kilometers,
+    required this.kmPerLiter,
+    required this.costPerKm,
+    required this.rating,
   });
 
   Map<String, dynamic> toMap() {
     return {
       'vehicleId': vehicleId,
-      'kilometers': kilometers,
-      'gasStation': gasStation,
+      'date': date.toIso8601String(),
       'value': value,
       'liters': liters,
-      'date': date,
-      'note': note,
+      'kilometers': kilometers,
+      'kmPerLiter': kmPerLiter,
+      'costPerKm': costPerKm,
+      'rating': rating,
     };
   }
 
@@ -37,12 +40,15 @@ class Refuel {
     return Refuel(
       id: map['id'],
       vehicleId: map['vehicleId'],
-      kilometers: parseDouble(map['kilometers']),
-      gasStation: map['gasStation'],
+      date: DateTime.tryParse(map['date'] ?? '') ?? DateTime.now(),
       value: parseDouble(map['value']),
       liters: parseDouble(map['liters']),
-      date: map['date'],
-      note: map['note'],
+      kilometers: parseDouble(map['kilometers']),
+      kmPerLiter: parseDouble(map['kmPerLiter']),
+      costPerKm: parseDouble(map['costPerKm']),
+      rating: map['rating'] is int
+          ? map['rating']
+          : int.tryParse(map['rating'].toString()) ?? 0,
     );
   }
 }

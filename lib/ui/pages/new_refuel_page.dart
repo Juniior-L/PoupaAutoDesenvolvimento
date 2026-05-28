@@ -17,22 +17,19 @@ class NewRefuelPage extends StatefulWidget {
 
 class _NewRefuelPageState extends State<NewRefuelPage> {
   final kilometersController = TextEditingController();
-  final gasStationController = TextEditingController();
   final valueController = TextEditingController();
   final litersController = TextEditingController();
   final dateController = TextEditingController();
-  final noteController = TextEditingController();
 
+  DateTime? selectedDate;
   String? selectedVehicleId;
 
   @override
   void dispose() {
     kilometersController.dispose();
-    gasStationController.dispose();
     valueController.dispose();
     litersController.dispose();
     dateController.dispose();
-    noteController.dispose();
     super.dispose();
   }
 
@@ -102,12 +99,6 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
               keyboardType: TextInputType.number,
             ),
             _modernInput(
-              label: t.gasStation,
-              controller: gasStationController,
-              theme: theme,
-              icon: Icons.local_gas_station,
-            ),
-            _modernInput(
               label: "Total Value (R\$)",
               controller: valueController,
               theme: theme,
@@ -122,12 +113,6 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
               icon: Icons.water_drop_rounded,
             ),
             _dateInput(theme, context),
-            _modernInput(
-              label: t.notes,
-              controller: noteController,
-              theme: theme,
-              icon: Icons.note_alt_outlined,
-            ),
 
             const SizedBox(height: 28),
 
@@ -139,7 +124,6 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
                 onPressed: () async {
                   if (selectedVehicleId == null ||
                       kilometersController.text.isEmpty ||
-                      gasStationController.text.isEmpty ||
                       valueController.text.isEmpty ||
                       litersController.text.isEmpty ||
                       dateController.text.isEmpty) {
@@ -149,14 +133,21 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
                     return;
                   }
 
+                  final kilometers = parseNumber(kilometersController.text);
+                  final value = parseNumber(valueController.text);
+                  final liters = parseNumber(litersController.text);
+                  final kmPerLiter = liters > 0 ? kilometers / liters : 0.0;
+                  final costPerKm = kilometers > 0 ? value / kilometers : 0.0;
+
                   await refuelVM.save(
                     selectedVehicleId!,
-                    parseNumber(kilometersController.text),
-                    gasStationController.text,
-                    parseNumber(valueController.text),
-                    parseNumber(litersController.text),
-                    dateController.text,
-                    noteController.text,
+                    selectedDate ?? DateTime.now(),
+                    value,
+                    liters,
+                    kilometers,
+                    kmPerLiter,
+                    costPerKm,
+                    0, // default rating
                   );
 
                   if (!mounted) return;
@@ -233,6 +224,7 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
                   );
 
                   if (date != null) {
+                    selectedDate = date;
                     dateController.text = DateFormat("dd/MM/yyyy").format(date);
                   }
                 },
