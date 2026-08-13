@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "351592891493",
+    "firebase_url": "https://gasolinemanager-b9949-default-rtdb.firebaseio.com",
     "project_id": "gasolinemanager-b9949",
     "storage_bucket": "gasolinemanager-b9949.firebasestorage.app"
   },
@@ -12,7 +13,20 @@
           "package_name": "com.example.atividade_prova"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "351592891493-3or2bm6an7krf860vtce9stdt9o30cl6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.atividade_prova",
+            "certificate_hash": "0a888783d21ba19665d047cded71eb55fe93fa39"
+          }
+        },
+        {
+          "client_id": "351592891493-54ami3egql6o5o721hogabpdr6c8g0ah.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC4HbJ6zHukJuSEdm8CJoSk7FVIbeBQHNw"
@@ -20,7 +34,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "351592891493-54ami3egql6o5o721hogabpdr6c8g0ah.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "351592891493-vlph7qp35740sip903nvpqjqa3af5ahn.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.atividadeProva"
+              }
+            }
+          ]
         }
       }
     }

@@ -25,8 +25,24 @@ class AuthViewModel extends ChangeNotifier {
       final user = await _authService.signInWithEmailPassword(email, password);
       currentUser = user;
       return user;
-    // ignore: unused_catch_clause
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException {
+      rethrow;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<User?> signInWithGoogle() async {
+    isLoading = true;
+    notifyListeners();
+    try {
+      final user = await _authService.signInWithGoogle();
+      if (user != null) {
+        currentUser = user;
+      }
+      return user;
+    } catch (_) {
       rethrow;
     } finally {
       isLoading = false;
@@ -44,8 +60,7 @@ class AuthViewModel extends ChangeNotifier {
       );
       currentUser = user;
       return user;
-    // ignore: unused_catch_clause
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException {
       rethrow;
     } finally {
       isLoading = false;
@@ -58,10 +73,7 @@ class AuthViewModel extends ChangeNotifier {
       currentUser = null;
       await _authService.signOut();
       notifyListeners();
-
-      // print("Logout realizado e stream encerrado!");
-    } catch (e) {
-      // print("Erro ao deslogar: $e");
+    } catch (_) {
     }
   }
 
