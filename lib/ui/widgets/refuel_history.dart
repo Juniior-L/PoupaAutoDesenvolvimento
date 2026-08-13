@@ -44,7 +44,7 @@ class FuelHistory extends StatelessWidget {
                 backgroundColor: colors.secondary,
                 child: Icon(Icons.local_gas_station, color: colors.onSecondary),
               ),
-              title: Text(h["station"]!, style: theme.textTheme.titleMedium),
+              title: Text(h["station"] ?? "Abastecimento", style: theme.textTheme.titleMedium),
               subtitle: Text(h["date"]!, style: theme.textTheme.bodyMedium),
               trailing: Text(
                 h["value"]!,
