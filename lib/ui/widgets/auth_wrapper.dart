@@ -22,15 +22,20 @@ class AuthWrapper extends StatelessWidget {
         }
 
         if (snapshot.hasData) {
-          final refuelVM = Provider.of<RefuelViewmodel>(context, listen: false);
-          final vehicleVM = Provider.of<VehicleViewmodel>(
-            context,
-            listen: false,
-          );
-          refuelVM.startListening();
-          vehicleVM.startListening();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final refuelVM = Provider.of<RefuelViewmodel>(context, listen: false);
+            final vehicleVM = Provider.of<VehicleViewmodel>(context, listen: false);
+            refuelVM.startListening();
+            vehicleVM.startListening();
+          });
           return const HomePage();
         } else {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final refuelVM = Provider.of<RefuelViewmodel>(context, listen: false);
+            final vehicleVM = Provider.of<VehicleViewmodel>(context, listen: false);
+            refuelVM.stopListening();
+            vehicleVM.stopListening();
+          });
           return const LoginPage();
         }
       },

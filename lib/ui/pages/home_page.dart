@@ -168,7 +168,9 @@ class _HomePageState extends State<HomePage> {
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (index) {
-             if(index == 4) {
+             if(index == 1) {
+                 Navigator.pushNamed(context, '/vehicleList');
+             } else if(index == 4) {
                  authVM.signOut(context); // just to keep the logout functional for testing
              } else {
                  setState(() => _currentIndex = index);
