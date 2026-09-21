@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:atividade_prova/ui/widgets/active_vehicle_card.dart';
 import 'package:atividade_prova/ui/widgets/chart.dart';
 import 'package:atividade_prova/ui/widgets/home_action_grid.dart';
@@ -27,9 +29,8 @@ class _HomePageState extends State<HomePage> {
 
     final selectedVehicle = vehicleVM.selectedVehicle;
 
-    final List<FlSpot> spots = selectedVehicle == null
-        ? []
-        : refuelVM.getSpots(selectedVehicle.id!);
+    final List<FlSpot> spots =
+        selectedVehicle == null ? [] : refuelVM.getSpots(selectedVehicle.id!);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
@@ -39,7 +40,7 @@ class _HomePageState extends State<HomePage> {
         leading: IconButton(
           icon: const Icon(Icons.menu, color: Color(0xFF283B71)),
           onPressed: () {
-             // Future menu action or drawer
+            // Future menu action or drawer
           },
         ),
         title: const Text(
@@ -56,7 +57,8 @@ class _HomePageState extends State<HomePage> {
             alignment: Alignment.center,
             children: [
               IconButton(
-                icon: const Icon(Icons.notifications_none, color: Color(0xFF283B71), size: 28),
+                icon: const Icon(Icons.notifications_none,
+                    color: Color(0xFF283B71), size: 28),
                 onPressed: () {},
               ),
               Positioned(
@@ -106,53 +108,69 @@ class _HomePageState extends State<HomePage> {
               style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const SizedBox(height: 20),
-            
+
             // Active Vehicle Card
             ActiveVehicleCard(
               model: selectedVehicle?.model ?? "Nenhum",
               plate: selectedVehicle?.plate ?? "---",
-              costPerKm: selectedVehicle == null ? "R\$ 0,00" : "R\$ ${refuelVM.avgKmPerLiter(selectedVehicle.id!).toStringAsFixed(2)}",
-              kmPerLiter: selectedVehicle == null ? "0,0" : refuelVM.avgKmPerLiter(selectedVehicle.id!).toStringAsFixed(1),
-              totalSpent: selectedVehicle == null ? "R\$ 0,00" : "R\$ ${refuelVM.getTotalMonth(selectedVehicle.id!).toStringAsFixed(2)}",
+              costPerKm: selectedVehicle == null
+                  ? "R\$ 0,00"
+                  : "R\$ ${refuelVM.avgKmPerLiter(selectedVehicle.id!).toStringAsFixed(2)}",
+              kmPerLiter: selectedVehicle == null
+                  ? "0,0"
+                  : refuelVM
+                      .avgKmPerLiter(selectedVehicle.id!)
+                      .toStringAsFixed(1),
+              totalSpent: selectedVehicle == null
+                  ? "R\$ 0,00"
+                  : "R\$ ${refuelVM.getTotalMonth(selectedVehicle.id!).toStringAsFixed(2)}",
             ),
-            
+
             const SizedBox(height: 16),
             // Carousel Dots (mocked)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 8, height: 8,
-                  decoration: const BoxDecoration(color: Color(0xFF283B71), shape: BoxShape.circle),
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                      color: Color(0xFF283B71), shape: BoxShape.circle),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  width: 8, height: 8,
-                  decoration: BoxDecoration(color: Colors.grey.withOpacity(0.3), shape: BoxShape.circle),
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                      color: Colors.grey.withOpacity(0.3),
+                      shape: BoxShape.circle),
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 24),
             // Alerts List
             const HomeAlertsList(),
-            
+
             const SizedBox(height: 24),
             // Action Grid
             const HomeActionGrid(),
-            
+
             // Financial Summary (RefuelChart wrapper)
             const SizedBox(height: 24),
             const Text(
               "Resumo financeiro",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF283B71)),
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF283B71)),
             ),
             RefuelChart(spots: spots),
             const SizedBox(height: 40), // extra padding at bottom
           ],
         ),
       ),
-      
+
       // Custom Bottom Navigation Bar
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -168,13 +186,14 @@ class _HomePageState extends State<HomePage> {
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (index) {
-             if(index == 1) {
-                 Navigator.pushNamed(context, '/vehicleList');
-             } else if(index == 4) {
-                 authVM.signOut(context); // just to keep the logout functional for testing
-             } else {
-                 setState(() => _currentIndex = index);
-             }
+            if (index == 1) {
+              Navigator.pushNamed(context, '/vehicleList');
+            } else if (index == 4) {
+              authVM.signOut(
+                  context); // just to keep the logout functional for testing
+            } else {
+              setState(() => _currentIndex = index);
+            }
           },
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.transparent,
@@ -186,14 +205,19 @@ class _HomePageState extends State<HomePage> {
           unselectedFontSize: 12,
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home), label: "Início"),
-            BottomNavigationBarItem(icon: Icon(Icons.directions_car), label: "Veículos"),
-            BottomNavigationBarItem(icon: Icon(Icons.add_circle, color: Colors.transparent), label: ""),
-            BottomNavigationBarItem(icon: Icon(Icons.notifications), label: "Alertas"),
-            BottomNavigationBarItem(icon: Icon(Icons.more_horiz), label: "Sair"),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.directions_car), label: "Veículos"),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.add_circle, color: Colors.transparent),
+                label: ""),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.notifications), label: "Alertas"),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.more_horiz), label: "Sair"),
           ],
         ),
       ),
-      
+
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: FloatingActionButton(
         onPressed: () {

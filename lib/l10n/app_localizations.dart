@@ -560,7 +560,7 @@ abstract class AppLocalizations {
   /// No description provided for @date.
   ///
   /// In en, this message translates to:
-  /// **'date'**
+  /// **'Date'**
   String get date;
 
   /// No description provided for @fillCarefull.
@@ -580,6 +580,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'License Plate'**
   String get licensePlate;
+
+  /// No description provided for @brand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get brand;
+
+  /// No description provided for @totalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Value'**
+  String get totalValue;
+
+  /// No description provided for @fipeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'FIPE Value'**
+  String get fipeValue;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -102,9 +102,11 @@
   "takeCareVehicles": "Take care of all your vehicles",
   "noneVehicle": "None vehicles yet 🚗",
 
-  "date" : "date",
+  "date": "Date",
   "fillCarefull": "Fill the information carefully.",
   "model": "Model",
-  "licensePlate": "License Plate"
-
+  "licensePlate": "License Plate",
+  "brand": "Brand",
+  "totalValue": "Total Value",
+  "fipeValue": "FIPE Value"
 }

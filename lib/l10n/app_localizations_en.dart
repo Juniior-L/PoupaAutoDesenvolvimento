@@ -242,7 +242,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takeCareVehicles => 'Take care of all your vehicles';
 
   @override
-  String get date => 'date';
+  String get date => 'Date';
 
   @override
   String get fillCarefull => 'Fill the information carefully.';
@@ -252,4 +252,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensePlate => 'License Plate';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get totalValue => 'Total Value';
+
+  @override
+  String get fipeValue => 'FIPE Value';
 }

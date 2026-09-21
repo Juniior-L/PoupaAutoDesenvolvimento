@@ -101,8 +101,11 @@
   "takeCareVehicles": "Cuide de todos os seus veículos",
   "noneVehicle": "Nenhum veículo cadastrado ainda 🚗",
 
-  "date" : "data",
+  "date": "Data",
   "fillCarefull": "Preencha as informações com cuidado.",
   "model": "Modelo",
-  "licensePlate": "Placa"
+  "licensePlate": "Placa",
+  "brand": "Marca",
+  "totalValue": "Valor Total",
+  "fipeValue": "Valor FIPE"
 }

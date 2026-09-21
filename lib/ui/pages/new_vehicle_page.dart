@@ -1,7 +1,9 @@
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
 import 'package:atividade_prova/l10n/app_localizations.dart';
+import 'package:atividade_prova/ui/widgets/form_input_field.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:atividade_prova/viewmodels/vehicle_viewmodel.dart';
 
@@ -19,6 +21,12 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
   final plateController = TextEditingController();
   final fipeValueController = TextEditingController();
 
+  bool _saving = false;
+  bool _brandError = false;
+  bool _modelError = false;
+  bool _yearError = false;
+  bool _plateError = false;
+
   @override
   void dispose() {
     brandController.dispose();
@@ -27,6 +35,29 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
     plateController.dispose();
     fipeValueController.dispose();
     super.dispose();
+  }
+
+  bool _validate() {
+    final brandOk = brandController.text.trim().isNotEmpty;
+    final modelOk = modelController.text.trim().isNotEmpty;
+    final yearOk = yearController.text.trim().isNotEmpty;
+    final plateOk = plateController.text.trim().isNotEmpty;
+
+    setState(() {
+      _brandError = !brandOk;
+      _modelError = !modelOk;
+      _yearError = !yearOk;
+      _plateError = !plateOk;
+    });
+
+    return brandOk && modelOk && yearOk && plateOk;
+  }
+
+  void _clearError(String field) {
+    if (field == 'brand' && _brandError) setState(() => _brandError = false);
+    if (field == 'model' && _modelError) setState(() => _modelError = false);
+    if (field == 'year' && _yearError) setState(() => _yearError = false);
+    if (field == 'plate' && _plateError) setState(() => _plateError = false);
   }
 
   @override
@@ -43,7 +74,6 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // HEADER
             Text(
               t.addVehicle,
               style: theme.textTheme.titleLarge?.copyWith(
@@ -53,152 +83,105 @@ class _NewVehiclePageState extends State<NewVehiclePage> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              t.fillCarefull,
-              style: theme.textTheme.bodyMedium,
-            ),
+            Text(t.fillCarefull, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 32),
 
-            // INPUTS
-            _modernInput(
-              label: 'Brand',
+            FormInputField(
+              label: t.brand,
               controller: brandController,
               theme: theme,
               icon: Icons.branding_watermark_rounded,
+              hasError: _brandError,
+              onTap: () => _clearError('brand'),
             ),
 
-            _modernInput(
+            FormInputField(
               label: t.model,
               controller: modelController,
               theme: theme,
               icon: Icons.directions_car_rounded,
+              hasError: _modelError,
+              onTap: () => _clearError('model'),
             ),
 
-            _modernInput(
+            FormInputField(
               label: t.year,
               controller: yearController,
               theme: theme,
               icon: Icons.calendar_month_rounded,
               keyboardType: TextInputType.number,
+              hasError: _yearError,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onTap: () => _clearError('year'),
             ),
 
-            _modernInput(
+            FormInputField(
               label: t.licensePlate,
               controller: plateController,
               theme: theme,
               icon: Icons.credit_card_rounded,
               textCapitalization: TextCapitalization.characters,
+              hasError: _plateError,
+              onTap: () => _clearError('plate'),
             ),
 
-            _modernInput(
-              label: 'FIPE Value',
+            FormInputField(
+              label: t.fipeValue,
               controller: fipeValueController,
               theme: theme,
               icon: Icons.attach_money_rounded,
-              keyboardType: TextInputType.number,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              suffixText: 'R\$',
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
             ),
 
             const SizedBox(height: 40),
 
-            // BUTTON
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.check_circle_outline),
-                label: Text(t.save),
-                onPressed: () async {
-                  if (brandController.text.trim().isEmpty ||
-                      modelController.text.trim().isEmpty ||
-                      plateController.text.trim().isEmpty ||
-                      yearController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(t.fillFields),
-                        backgroundColor: theme.colorScheme.error,
-                      ),
-                    );
-                    return;
-                  }
+              child: _saving
+                  ? const Center(child: CircularProgressIndicator())
+                  : ElevatedButton.icon(
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: Text(t.save),
+                      onPressed: () async {
+                        if (!_validate()) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(t.fillFields),
+                              backgroundColor: theme.colorScheme.error,
+                            ),
+                          );
+                          return;
+                        }
 
-                  await vehicleVM.save(
-                    brandController.text.trim(),
-                    modelController.text.trim(),
-                    int.tryParse(yearController.text.trim()) ?? 0,
-                    plateController.text.trim(),
-                    double.tryParse(fipeValueController.text.trim()) ?? 0.0,
-                  );
+                        setState(() => _saving = true);
 
-                  if (!mounted) return;
+                        await vehicleVM.save(
+                          brandController.text.trim(),
+                          modelController.text.trim(),
+                          int.tryParse(yearController.text.trim()) ?? 0,
+                          plateController.text.trim(),
+                          double.tryParse(fipeValueController.text.trim()) ??
+                              0.0,
+                        );
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(t.vehicleSaved),
+                        if (!mounted) return;
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(t.vehicleSaved)),
+                        );
+
+                        Navigator.pop(context);
+                      },
                     ),
-                  );
-
-                  Navigator.pop(context);
-                },
-              ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  // INPUT FIELD
-
-  Widget _modernInput({
-    required String label,
-    required TextEditingController controller,
-    required ThemeData theme,
-    required IconData icon,
-    TextInputType keyboardType = TextInputType.text,
-    TextCapitalization textCapitalization = TextCapitalization.none,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: _glassContainer(
-        theme,
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: theme.colorScheme.primary),
-            const SizedBox(width: 14),
-            Expanded(
-              child: TextField(
-                controller: controller,
-                keyboardType: keyboardType,
-                textCapitalization: textCapitalization,
-                decoration: InputDecoration(
-                  labelText: label,
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // GLASS CONTAINER
-
-  Widget _glassContainer(ThemeData theme, {required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withOpacity(0.95),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.black12.withOpacity(0.05)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
     );
   }
 }

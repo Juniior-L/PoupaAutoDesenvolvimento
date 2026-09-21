@@ -1,8 +1,10 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
 import 'package:atividade_prova/l10n/app_localizations.dart';
+import 'package:atividade_prova/ui/widgets/form_input_field.dart';
 import 'package:atividade_prova/utils/parse_utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:atividade_prova/viewmodels/refuel_viewmodel.dart';
@@ -23,6 +25,12 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
 
   DateTime? selectedDate;
   String? selectedVehicleId;
+  bool _saving = false;
+  bool _vehicleError = false;
+  bool _kmError = false;
+  bool _valueError = false;
+  bool _litersError = false;
+  bool _dateError = false;
 
   @override
   void dispose() {
@@ -33,6 +41,31 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
     super.dispose();
   }
 
+  bool _validate() {
+    final vehicleOk = selectedVehicleId != null;
+    final kmOk = kilometersController.text.isNotEmpty;
+    final valueOk = valueController.text.isNotEmpty;
+    final litersOk = litersController.text.isNotEmpty;
+    final dateOk = dateController.text.isNotEmpty;
+
+    setState(() {
+      _vehicleError = !vehicleOk;
+      _kmError = !kmOk;
+      _valueError = !valueOk;
+      _litersError = !litersOk;
+      _dateError = !dateOk;
+    });
+
+    return vehicleOk && kmOk && valueOk && litersOk && dateOk;
+  }
+
+  void _clearError(String field) {
+    if (field == 'km' && _kmError) setState(() => _kmError = false);
+    if (field == 'value' && _valueError) setState(() => _valueError = false);
+    if (field == 'liters' && _litersError) setState(() => _litersError = false);
+    if (field == 'date' && _dateError) setState(() => _dateError = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final vehicleVM = context.watch<VehicleViewmodel>();
@@ -41,7 +74,6 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
     final colors = theme.colorScheme;
     final t = AppLocalizations.of(context)!;
 
-
     return Scaffold(
       appBar: AppBar(title: Text(t.addRefuel)),
       body: SingleChildScrollView(
@@ -49,7 +81,6 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // HEADER
             Text(
               t.registerRefuel,
               style: theme.textTheme.titleLarge?.copyWith(
@@ -62,98 +93,117 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
             Text(t.fillCarefull, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 28),
 
-            // VEHICLE DROPDOWN
-            _glassContainer(
-              theme,
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: selectedVehicleId,
-                  isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                  hint: Text(
-                    t.selectVehicle,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  items: vehicleVM.list
-                      .map(
-                        (v) => DropdownMenuItem(
-                          value: v.id,
-                          child: Text("${v.model} (${v.plate})"),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) =>
-                      setState(() => selectedVehicleId = value),
-                ),
-              ),
-            ),
+            _vehicleDropdown(vehicleVM, theme, t),
 
             const SizedBox(height: 16),
 
-            // INPUTS
-            _modernInput(
+            FormInputField(
               label: t.odometer,
               controller: kilometersController,
               theme: theme,
               icon: Icons.speed_rounded,
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              suffixText: 'km',
+              hasError: _kmError,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              onTap: () => _clearError('km'),
             ),
-            _modernInput(
-              label: "Total Value (R\$)",
+
+            FormInputField(
+              label: t.totalValue,
               controller: valueController,
               theme: theme,
-              keyboardType: TextInputType.number,
               icon: Icons.attach_money_rounded,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              suffixText: 'R\$',
+              hasError: _valueError,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              onTap: () => _clearError('value'),
             ),
-            _modernInput(
+
+            FormInputField(
               label: t.liters,
               controller: litersController,
               theme: theme,
-              keyboardType: TextInputType.number,
               icon: Icons.water_drop_rounded,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              suffixText: 'L',
+              hasError: _litersError,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              onTap: () => _clearError('liters'),
             ),
-            _dateInput(theme, context),
+
+            FormInputField(
+              label: t.date,
+              controller: dateController,
+              theme: theme,
+              icon: Icons.calendar_month_rounded,
+              readOnly: true,
+              hasError: _dateError,
+              onTap: () async {
+                _clearError('date');
+                final date = await showDatePicker(
+                  context: context,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime.now(),
+                  initialDate: DateTime.now(),
+                );
+                if (date != null) {
+                  selectedDate = date;
+                  dateController.text = DateFormat('dd/MM/yyyy').format(date);
+                }
+              },
+            ),
 
             const SizedBox(height: 28),
 
-            // BUTTON
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                child: Text(t.save),
-                onPressed: () async {
-                  if (selectedVehicleId == null ||
-                      kilometersController.text.isEmpty ||
-                      valueController.text.isEmpty ||
-                      litersController.text.isEmpty ||
-                      dateController.text.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(t.fillFields)),
-                    );
-                    return;
-                  }
+              child: _saving
+                  ? const Center(child: CircularProgressIndicator())
+                  : ElevatedButton.icon(
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: Text(t.save),
+                      onPressed: () async {
+                        if (!_validate()) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(t.fillFields)),
+                          );
+                          return;
+                        }
 
-                  final kilometers = parseNumber(kilometersController.text);
-                  final value = parseNumber(valueController.text);
-                  final liters = parseNumber(litersController.text);
-                  final kmPerLiter = liters > 0 ? kilometers / liters : 0.0;
-                  final costPerKm = kilometers > 0 ? value / kilometers : 0.0;
+                        setState(() => _saving = true);
 
-                  await refuelVM.save(
-                    selectedVehicleId!,
-                    selectedDate ?? DateTime.now(),
-                    value,
-                    liters,
-                    kilometers,
-                    kmPerLiter,
-                    costPerKm,
-                    0, // default rating
-                  );
+                        final kilometers =
+                            parseNumber(kilometersController.text);
+                        final value = parseNumber(valueController.text);
+                        final liters = parseNumber(litersController.text);
+                        final kmPerLiter =
+                            liters > 0 ? kilometers / liters : 0.0;
+                        final costPerKm =
+                            kilometers > 0 ? value / kilometers : 0.0;
 
-                  if (!mounted) return;
-                  Navigator.pop(context);
-                },
-              ),
+                        await refuelVM.save(
+                          selectedVehicleId!,
+                          selectedDate ?? DateTime.now(),
+                          value,
+                          liters,
+                          kilometers,
+                          kmPerLiter,
+                          costPerKm,
+                          0,
+                        );
+
+                        if (!mounted) return;
+                        Navigator.pop(context);
+                      },
+                    ),
             ),
           ],
         ),
@@ -161,98 +211,69 @@ class _NewRefuelPageState extends State<NewRefuelPage> {
     );
   }
 
-  // MODERN INPUT CONTAINER
-  Widget _modernInput({
-    required String label,
-    required TextEditingController controller,
-    required ThemeData theme,
-    required IconData icon,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: _glassContainer(
-        theme,
-        child: Row(
-          children: [
-            Icon(icon, color: theme.colorScheme.primary, size: 22),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                controller: controller,
-                keyboardType: keyboardType,
-                decoration: InputDecoration(
-                  labelText: label,
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _vehicleDropdown(
+    VehicleViewmodel vehicleVM,
+    ThemeData theme,
+    AppLocalizations t,
+  ) {
+    final colors = theme.colorScheme;
 
-  // DATE INPUT
-  Widget _dateInput(ThemeData theme, BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: _glassContainer(
-        theme,
-        child: Row(
-          children: [
-            Icon(
-              Icons.calendar_month_rounded,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: TextField(
-                controller: dateController,
-                readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: "Date",
-                  border: InputBorder.none,
-                ),
-                onTap: () async {
-                  final date = await showDatePicker(
-                    context: context,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime.now(),
-                    initialDate: DateTime.now(),
-                  );
-
-                  if (date != null) {
-                    selectedDate = date;
-                    dateController.text = DateFormat("dd/MM/yyyy").format(date);
-                  }
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // EFFECT CONTAINER (modern glass-like)
-  Widget _glassContainer(ThemeData theme, {required Widget child}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withOpacity(0.9),
+        color: colors.surface.withOpacity(0.95),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.black12.withOpacity(0.05)),
+        border: Border.all(
+          color: _vehicleError
+              ? colors.error.withOpacity(0.7)
+              : Colors.black.withOpacity(0.06),
+          width: _vehicleError ? 1.4 : 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black12.withOpacity(0.04),
+            color: Colors.black.withOpacity(0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: child,
+      child: Row(
+        children: [
+          Icon(
+            Icons.directions_car_rounded,
+            size: 22,
+            color: _vehicleError ? colors.error : colors.primary,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: selectedVehicleId,
+                isExpanded: true,
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                hint: Text(
+                  t.selectVehicle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: _vehicleError ? colors.error : null,
+                  ),
+                ),
+                items: vehicleVM.list
+                    .map(
+                      (v) => DropdownMenuItem(
+                        value: v.id,
+                        child: Text('${v.model} (${v.plate})'),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) => setState(() {
+                  selectedVehicleId = value;
+                  _vehicleError = false;
+                }),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
