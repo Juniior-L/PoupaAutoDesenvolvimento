@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:atividade_prova/l10n/app_localizations.dart';
+import 'package:atividade_prova/ui/pages/new_vehicle_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:provider/provider.dart';
@@ -160,7 +161,12 @@ class VehicleListPage extends StatelessWidget {
                     ),
                     onSelected: (value) {
                       if (value == 'edit') {
-                        Navigator.pushNamed(context, '/Edit');
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => NewVehiclePage(editId: vehicle.id),
+                          ),
+                        );
                       } else if (value == 'delete') {
                         vehicleVm.remove(vehicle.id!);
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -209,12 +215,14 @@ class VehicleListPage extends StatelessWidget {
               const SizedBox(height: 14),
 
               // INFOS
-              _buildInfoRow(context, 'Brand', vehicle.brand),
+              _buildInfoRow(context, 'Marca', vehicle.brand),
+              const SizedBox(height: 4),
+              _buildInfoRow(context, 'Ano', vehicle.year.toString()),
               const SizedBox(height: 4),
               _buildInfoRow(
                 context,
                 'Status',
-                'Active',
+                'Ativo',
                 statusColor: Colors.greenAccent[400],
               ),
 

@@ -1,12 +1,20 @@
 import 'package:atividade_prova/core/themes/theme.dart';
 import 'package:atividade_prova/l10n/app_localizations.dart';
+import 'package:atividade_prova/ui/pages/diagnostic_page.dart';
+import 'package:atividade_prova/ui/pages/maintenance_page.dart';
 import 'package:atividade_prova/ui/pages/new_refuel_page.dart';
 import 'package:atividade_prova/ui/pages/new_vehicle_page.dart';
 import 'package:atividade_prova/ui/pages/refuel_page.dart';
+import 'package:atividade_prova/ui/pages/report_page.dart';
+import 'package:atividade_prova/ui/pages/tire_page.dart';
 import 'package:atividade_prova/ui/pages/vehicle_page.dart';
 import 'package:atividade_prova/ui/widgets/auth_wrapper.dart';
 import 'package:atividade_prova/viewmodels/auth_viewmodel.dart';
+import 'package:atividade_prova/viewmodels/diagnostic_viewmodel.dart';
+import 'package:atividade_prova/viewmodels/maintenance_viewmodel.dart';
 import 'package:atividade_prova/viewmodels/refuel_viewmodel.dart';
+import 'package:atividade_prova/viewmodels/report_viewmodel.dart';
+import 'package:atividade_prova/viewmodels/tire_viewmodel.dart';
 import 'package:atividade_prova/viewmodels/vehicle_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -37,7 +45,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  Locale _locale = const Locale('en');
+  Locale _locale = const Locale('pt');
 
   void setLocale(Locale locale) {
     setState(() {
@@ -52,6 +60,10 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
         ChangeNotifierProvider(create: (_) => RefuelViewmodel()),
         ChangeNotifierProvider(create: (_) => VehicleViewmodel()),
+        ChangeNotifierProvider(create: (_) => MaintenanceViewmodel()),
+        ChangeNotifierProvider(create: (_) => TireViewmodel()),
+        ChangeNotifierProvider(create: (_) => DiagnosticViewmodel()),
+        ChangeNotifierProvider(create: (_) => ReportViewmodel()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -78,6 +90,10 @@ class _MyAppState extends State<MyApp> {
           '/authWrapper': (_) => const AuthWrapper(),
           '/vehicleList': (_) => const VehicleListPage(),
           '/refuelList': (_) => const RefuelListPage(),
+          '/maintenance': (_) => const MaintenancePage(),
+          '/tires': (_) => const TirePage(),
+          '/diagnostic': (_) => const DiagnosticPage(),
+          '/reports': (_) => const ReportPage(),
         },
       ),
     );

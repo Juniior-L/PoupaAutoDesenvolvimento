@@ -4,7 +4,9 @@ import 'package:atividade_prova/ui/widgets/active_vehicle_card.dart';
 import 'package:atividade_prova/ui/widgets/chart.dart';
 import 'package:atividade_prova/ui/widgets/home_action_grid.dart';
 import 'package:atividade_prova/ui/widgets/home_alerts_list.dart';
+import 'package:atividade_prova/viewmodels/maintenance_viewmodel.dart';
 import 'package:atividade_prova/viewmodels/refuel_viewmodel.dart';
+import 'package:atividade_prova/viewmodels/tire_viewmodel.dart';
 import 'package:atividade_prova/viewmodels/vehicle_viewmodel.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -26,11 +28,27 @@ class _HomePageState extends State<HomePage> {
     final authVM = context.watch<AuthViewModel>();
     final refuelVM = context.watch<RefuelViewmodel>();
     final vehicleVM = context.watch<VehicleViewmodel>();
+    final maintVM = context.watch<MaintenanceViewmodel>();
+    final tireVM = context.watch<TireViewmodel>();
 
     final selectedVehicle = vehicleVM.selectedVehicle;
+    final vehicleId = selectedVehicle?.id;
 
     final List<FlSpot> spots =
-        selectedVehicle == null ? [] : refuelVM.getSpots(selectedVehicle.id!);
+        vehicleId == null ? [] : refuelVM.getSpots(vehicleId);
+
+    final currentKm = vehicleId == null ? 0.0 : refuelVM.totalKm(vehicleId);
+    int alertCount = 0;
+    if (vehicleId != null) {
+      if (maintVM.needsOilChange(vehicleId, currentKm)) alertCount++;
+      if (maintVM.needsCoolantCheck(vehicleId, currentKm)) alertCount++;
+      if (tireVM.needsRotation(vehicleId)) alertCount++;
+      if (tireVM.needsReplacement(vehicleId)) alertCount++;
+    }
+
+    final userName = authVM.currentUser?.displayName?.split(' ').first
+        ?? authVM.currentUser?.email?.split('@').first
+        ?? 'Motorista';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
@@ -64,24 +82,27 @@ class _HomePageState extends State<HomePage> {
               Positioned(
                 right: 12,
                 top: 12,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 14,
-                    minHeight: 14,
-                  ),
-                  child: const Text(
-                    '3',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 8,
-                      fontWeight: FontWeight.bold,
+                child: Visibility(
+                  visible: alertCount > 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
                     ),
-                    textAlign: TextAlign.center,
+                    constraints: const BoxConstraints(
+                      minWidth: 14,
+                      minHeight: 14,
+                    ),
+                    child: Text(
+                      '$alertCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               )
@@ -94,9 +115,9 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Olá, Motorista 👋",
-              style: TextStyle(
+            Text(
+              'Olá, $userName 👋',
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF283B71),
@@ -104,7 +125,7 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 4),
             const Text(
-              "Aqui está o resumo do seu veículo",
+              'Aqui está o resumo do seu veículo',
               style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const SizedBox(height: 20),
